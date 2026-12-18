@@ -23,11 +23,19 @@ body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-u
 img{max-width:100%;display:block}
 .wrap{max-width:1100px;margin:0 auto}
 .band{padding:clamp(28px,5vw,64px) max(5vw,16px)}
-.hero{background:var(--red);color:#fff;position:relative;overflow:hidden;padding-bottom:clamp(40px,6vw,80px)}
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden;isolation:isolate;padding-bottom:clamp(40px,6vw,80px)}
 .hero h1{font:400 clamp(38px,6vw,60px)/1.05 Jua,sans-serif;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
 .hero p{margin:0;font-size:17px;opacity:.95}
 .fan{position:relative;height:clamp(260px,40vw,420px);margin-top:clamp(18px,3vw,32px)}
-.fan img{position:absolute;left:50%;bottom:0;width:clamp(120px,19vw,200px);aspect-ratio:54/86;object-fit:cover;border-radius:10px;border:5px solid #fff;box-shadow:0 10px 24px rgba(80,0,10,.35);transform-origin:50% 120%}
+.fan .fc{position:absolute;left:50%;bottom:0;width:clamp(120px,19vw,200px);aspect-ratio:54/86;transform-origin:50% 120%}
+.fan img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:5px solid #fff;box-shadow:0 10px 24px rgba(80,0,10,.35)}
+/* 선물 리본: 왼쪽 위 모서리를 대각선으로 감싼 가는 새틴 띠 + 꼬리 없는 작은 나비 매듭 (얼굴은 가리지 않게) */
+.fan .wrapr{position:absolute;inset:0;border-radius:10px;overflow:hidden;pointer-events:none}
+.fan .wrapr i{position:absolute;display:block;left:14%;top:8.8%;width:150%;height:4.2%;background:linear-gradient(180deg,#8e0b17,#c41a2a 30%,#e2505c 50%,#c41a2a 70%,#7a0913);box-shadow:0 1px 2px rgba(50,0,6,.4);transform:translate(-50%,-50%) rotate(-45deg)}
+.fan .bow{position:absolute;left:14%;top:8.8%;width:36%;translate:-50% -50%;transform-origin:50% 50%;filter:drop-shadow(0 1.5px 1.5px rgba(50,0,6,.4));animation:sway 4s ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+.fan .fc:nth-child(3) .bow{width:40%}
+@keyframes sway{from{rotate:-1.5deg}to{rotate:1.5deg}}
+@media(prefers-reduced-motion:reduce){.fan .bow{animation:none}}
 .intro{position:relative;width:min(340px,78vw);margin:clamp(18px,3vw,28px) auto 0;border-radius:18px;overflow:hidden;border:5px solid #fff;box-shadow:0 12px 28px rgba(80,0,10,.35);background:#000;z-index:1}
 .intro video{width:100%;aspect-ratio:9/16;object-fit:cover;display:block}
 .intro button{position:absolute;right:10px;bottom:10px;min-height:44px;border:0;border-radius:999px;padding:8px 14px;background:rgba(0,0,0,.55);color:#fff;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer}
@@ -36,13 +44,33 @@ img{max-width:100%;display:block}
 .bph-t{font:400 24px/1.2 Jua,sans-serif;margin:34px 0 12px;text-align:center}
 .bph{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;-webkit-overflow-scrolling:touch}
 .bph .pocket{flex:0 0 calc((100% - 70px)/8);min-width:110px;padding:6px;gap:6px;scroll-snap-align:start}
-.bph img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px}
+.bph img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;cursor:zoom-in;transition:transform .2s}
+.bph img:hover{transform:translateY(-2px)}
+.bph img:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .bph .btn{min-height:44px;font-size:13px;padding:6px 4px}
 .snow{position:absolute;inset:0;pointer-events:none}
 .snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh)}}
 @media(prefers-reduced-motion:reduce){.snow i{animation:none;display:none}}
 .letter{background:var(--paper);border:1px solid var(--rule);border-radius:14px;max-width:720px;margin:clamp(-60px,-5vw,-30px) auto 0;position:relative;padding:clamp(24px,4vw,44px) clamp(20px,4vw,48px);box-shadow:0 14px 40px rgba(60,20,30,.12);background-image:repeating-linear-gradient(to bottom,transparent 0 37px,var(--rule) 37px 38px);background-position:0 18px}
+/* 접힌 편지: 원본(.letter)은 자리·읽기용으로 두고 투명, 위에 3등분 복제 패널이 스크롤에 맞춰 펼쳐짐 */
+.letter{z-index:1}
+.letter.folding{background:none;border-color:transparent;box-shadow:none}
+.letter.folding>:not(.fold,.stamp){opacity:0}
+.letter .stamp{z-index:3}
+.fold{position:absolute;inset:-1px;z-index:1;pointer-events:none;perspective:1400px;perspective-origin:50% 0}
+.fold .pn{position:absolute;left:0;right:0;overflow:hidden;transform-origin:50% 0;will-change:transform}
+.fold .pn>.letter{position:absolute;left:0;margin:0;box-shadow:none}
+.fold .pn>.letter .stamp{display:none}
+.fold .sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(40,10,20,.28),rgba(40,10,20,.08));opacity:0}
+.fold .pn{z-index:1}
+.fold .pn.p0{border-radius:14px 14px 0 0;box-shadow:0 14px 40px rgba(60,20,30,.14)}
+/* 봉투: 뒷판(편지 뒤) · 앞판(편지 앞, 위쪽 V자로 열림) · 덮개(열리면 편지 뒤로) · 밀랍 봉인 */
+.fold .ev{position:absolute;left:-10px;right:-10px;top:-14px;will-change:transform,opacity}
+.fold .eb{z-index:0;border-radius:10px;background:#8a0c18}
+.fold .ef{z-index:2;border-radius:10px;background:linear-gradient(160deg,#e0283a,#b8121f);clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);filter:drop-shadow(0 -1px 0 rgba(60,0,8,.45))}
+.fold .efl{z-index:3;height:60%;transform-origin:50% 0;background:linear-gradient(180deg,#d01f30,#a80f1c);clip-path:polygon(0 0,100% 0,50% 100%)}
+.fold .seal{z-index:4;left:50%;right:auto;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fbe6a6,#e2b453 55%,#a87a22);box-shadow:0 2px 5px rgba(60,0,8,.45),inset 0 0 0 3px rgba(120,80,10,.25);color:#8e0b17;display:grid;place-items:center;font:400 22px/1 Jua,sans-serif}
 .letter h2{font:400 30px/1.2 Jua,sans-serif;margin:0 0 10px;color:var(--red)}
 .letter .body{color:var(--ink);font:400 22px/38px Gaegu,cursive;white-space:pre-line;margin:0}
 .letter .sign{color:var(--ink);font:700 22px/38px Gaegu,cursive;text-align:right;margin:8px 0 0}
@@ -56,11 +84,55 @@ h3{font:400 clamp(28px,4vw,36px)/1.1 Jua,sans-serif;margin:0 0 6px}
 @media(max-width:900px){.binder{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.binder{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pocket{background:var(--pocket);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+/* 진열대: 카드가 비스듬히 겹쳐 서 있고 가운데 한 장이 앞으로. 바닥엔 반사 */
+.shelf{--cw:min(230px,46vw);--sp:.44;position:relative;height:calc(var(--cw) * 86 / 54 * 1.34);perspective:1200px;perspective-origin:50% 30%;overflow:clip;touch-action:pan-y;-webkit-user-select:none;user-select:none;background:radial-gradient(ellipse 70% 30% at 50% 74%,color-mix(in srgb,var(--ink) 7%,transparent),transparent 70%)}
+.slot{--d:0;--a:0;--side:0;position:absolute;left:50%;top:3%;width:var(--cw);margin-left:calc(var(--cw) / -2);transform:translateX(calc(var(--cw) * var(--sp) * var(--d))) translateZ(calc(var(--a) * -110px)) rotateY(calc(var(--side) * 42deg));will-change:transform;-webkit-box-reflect:below 6px linear-gradient(transparent 68%,rgba(255,255,255,.22))}
+.slot .flip{display:block;width:100%}
+@media(min-width:700px){.shelf{--sp:.62}}
+@media(min-width:1000px){.shelf{--sp:.8}}
+.slot:not(.act) .flip{cursor:pointer}
+.shelfbar{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:4px}
+.shelfbar .nav{min-width:48px;font-size:22px;line-height:1;padding:8px 0}
+.cap{display:flex;flex-direction:column;align-items:center;min-width:96px}
+.cap b{font:400 30px/1 Jua,sans-serif}
+.cap span{font-size:14px;color:var(--soft)}
+.shelfdl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
 .flip{position:relative;aspect-ratio:54/86;border:0;padding:0;background:none;cursor:pointer;perspective:900px;border-radius:10px}
+/* 3D 틸트: pokemon-cards-css(simeydotme) 방식. 포인터 → 스프링 → CSS 변수.
+   층 분리: .flip(원근) > .tilt(포인터 기울기) > .in(뒤집기) > .face(앞/뒤, 글레어 포함)
+   preserve-3d 사슬(.tilt/.in)에는 overflow·filter·opacity·blend 금지 — 3D가 납작해짐 */
+.flip{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;--o:0;--s:1}
+.flip .tilt{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--rx)) rotateX(var(--ry)) scale(var(--s));will-change:transform}
 .flip .in{position:absolute;inset:0;transition:transform .5s;transform-style:preserve-3d}
 .flip.on .in{transform:rotateY(180deg)}
-.flip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px;backface-visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.15)}
-.flip img.b{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;border-radius:10px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 4px 12px rgba(0,0,0,.15);transition:box-shadow .3s}
+.flip .face.b{transform:rotateY(180deg)}
+.flip.live .face{box-shadow:0 18px 34px rgba(60,10,20,.32)}
+.flip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 유리 질감: 이미지 색은 그대로 두고, 각도 따라 옅은 반사 띠 + 가장자리 하이라이트만 */
+.flip .glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:var(--o);--gx:var(--mx);background:linear-gradient(115deg,transparent calc(var(--gx) - 28%),hsla(0,0%,100%,.16) calc(var(--gx) - 6%),hsla(0,0%,100%,.24) var(--gx),hsla(0,0%,100%,.16) calc(var(--gx) + 6%),transparent calc(var(--gx) + 28%));box-shadow:inset 0 0 0 1px hsla(0,0%,100%,.45),inset 0 1px 0 hsla(0,0%,100%,.6)}
+.flip .face.b .glare{--gx:calc(100% - var(--mx))}
+@media(prefers-reduced-motion:reduce){.flip .in{transition:none}}
+/* 크게 보기: 어두운 배경 + 가운데 큰 카드, 드래그로 360° 회전 */
+html.vopen{overflow:hidden}
+.viewer{position:fixed;inset:0;z-index:50;overflow:hidden;display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;padding:calc(env(safe-area-inset-top,0px) + 56px) 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
+.viewer[hidden]{display:none}
+.vbg{position:absolute;inset:0;background:rgba(14,6,10,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .3s}
+.vbox{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px}
+.viewer .vcard{z-index:1;width:min(78vw,calc(62vh * 54 / 86),400px);perspective:1200px;cursor:grab;will-change:transform;translate:var(--px,0px) var(--py,0px);scale:var(--z,1)}
+.viewer .vcard:active{cursor:grabbing}
+.viewer .vcard .tilt{transform:rotateX(var(--ax,0deg)) rotateY(var(--ay,0deg))}
+.viewer .vcard .face{border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+/* 보너스 사진 모드: 사진 비율 그대로, 앞뒤 모두 같은 사진 */
+.viewer.photo .vcard{aspect-ratio:var(--ar,3/4);width:min(84vw,calc(62vh * var(--ar,.75)),440px)}
+.viewer:not(.photo) #vdlP,.viewer.photo #vdlF,.viewer.photo #vdlB{display:none}
+.vui{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;transition:opacity .3s}
+.viewer.show .vbg,.viewer.show .vui{opacity:1}
+.vhint{margin:0;color:rgba(255,255,255,.8);font-size:14px;text-align:center}
+.vtools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.viewer .btn.line{color:#fff;border-color:rgba(255,255,255,.5)}
+.vclose{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:3;min-height:44px;min-width:44px;border:0;border-radius:999px;padding:8px 16px;background:rgba(255,255,255,.16);color:#fff;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.vclose:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
 .flip:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .tag{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--soft)}
 .tag b{font:400 22px Jua,sans-serif;color:var(--ink)}
@@ -78,6 +150,19 @@ h3{font:400 clamp(28px,4vw,36px)/1.1 Jua,sans-serif;margin:0 0 6px}
 <body>
 <header class="hero band">
   <div class="snow" id="snow" aria-hidden="true"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="bowS" viewBox="0 0 80 80">
+        <g fill="none" stroke-linejoin="round">
+          <g stroke="#7a0913" stroke-width="8"><path id="rbL1" d="M40 40 C45 27 55 13 63 15 C70 17 63 30 40 40"/><path id="rbL2" d="M40 40 C35 53 25 67 17 65 C10 63 17 50 40 40"/></g>
+          <g stroke="#c8202f" stroke-width="6.4"><use href="#rbL1"/><use href="#rbL2"/></g>
+          <g stroke="#ff8f99" stroke-width="1.6" stroke-opacity=".45"><use href="#rbL1"/><use href="#rbL2"/></g>
+        </g>
+        <rect x="35" y="35" width="10" height="10" rx="2.6" transform="rotate(45 40 40)" fill="#b81c2a" stroke="#7a0913" stroke-width="1"/>
+        <path d="M37.5 38.5 L41.5 34.5" stroke="#ff8f99" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
   <div class="wrap">
     <h1>다니모모모들에게</h1>
     <p>2026.12 첫번째 포카 · 원본 사진과 편지</p>
@@ -110,14 +195,24 @@ h3{font:400 clamp(28px,4vw,36px)/1.1 Jua,sans-serif;margin:0 0 6px}
 
   <section class="band wrap" aria-labelledby="bt">
     <h3 id="bt">포카 원본 사진</h3>
-    <p class="sub">카드를 누르면 뒷면이 보여요. 앞면·뒷면 원본을 고화질로 받을 수 있어요.</p>
+    <p class="sub">옆으로 넘겨 카드를 고르고, 가운데 카드를 누르면 크게 볼 수 있어요. 앞면·뒷면 원본을 고화질로 받을 수 있어요.</p>
     <p class="hint" id="hint">버튼을 누르면 고화질 원본이 바로 받아져요. 10장을 한 번에 받으려면 구글 드라이브에서 '모두 다운로드'를 눌러 주세요.</p>
     <div class="bar">
       <button class="btn" id="all" type="button">사진 10장 한 번에 받기 (zip)</button>
       <a class="btn line" href="https://drive.google.com/drive/folders/1ODCTMzdtEAyFD6X0iEfXnqtEc8Cb_uwO" target="_blank" rel="noopener">구글 드라이브에서 받기</a>
     </div>
     <p class="msg" id="msg" role="status"></p>
-    <div class="binder" id="binder"></div>
+    <div class="shelf" id="binder" role="group" aria-label="포카 10장 (앞·뒷면)"></div>
+    <div class="shelfbar">
+      <button class="btn line nav" type="button" id="prev" aria-label="이전 카드">‹</button>
+      <div class="cap" aria-live="polite"><b id="capK">C</b><span id="capN">3번 · 8번</span></div>
+      <button class="btn line nav" type="button" id="next" aria-label="다음 카드">›</button>
+    </div>
+    <div class="shelfdl" id="shelfdl">
+      <button class="btn" type="button" id="sOpen">크게 보기</button>
+      <button class="btn line" type="button" id="sdF">앞면 원본 받기</button>
+      <button class="btn line" type="button" id="sdB">뒷면 원본 받기</button>
+    </div>
   </section>
   <section class="band wrap" aria-labelledby="vd">
     <h3 id="vd">보너스</h3>
@@ -140,6 +235,28 @@ h3{font:400 clamp(28px,4vw,36px)/1.1 Jua,sans-serif;margin:0 0 6px}
   </section>
 </main>
 
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="포카 크게 보기" hidden>
+  <div class="vbg"></div>
+  <button class="vclose" type="button" id="vclose">닫기 ✕</button>
+  <div class="vbox">
+    <div class="flip vcard" id="vcard">
+      <span class="tilt"><span class="in">
+        <span class="face f"><img id="vimgF" src="" alt="" draggable="false"><span class="glare"></span></span>
+        <span class="face b"><img id="vimgB" src="" alt="" draggable="false"><span class="glare"></span></span>
+      </span></span>
+    </div>
+    <div class="vui">
+      <p class="vhint">드래그로 돌리기 · 두 손가락으로 확대 · 탭하면 뒤집기</p>
+      <div class="vtools">
+        <button class="btn" type="button" id="vdlF">앞면 원본 받기</button>
+        <button class="btn line" type="button" id="vdlB">뒷면 원본 받기</button>
+        <a class="btn" id="vdlP" href="" download>원본 받기</a>
+        <button class="btn line" type="button" id="vreset">처음 모습으로</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <footer class="band wrap foot">
   <span>다니모노 · 단</span>
   <a href="https://www.instagram.com/danimonoo">인스타그램 @danimonoo</a>
@@ -156,15 +273,87 @@ const CARDS = [
   {k:"E", f:4, b:5}
 ];
 const pad = n => String(n).padStart(2, "0");
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const photo = n => `photo_${pad(n)}.jpg`;
 const fname = n => `다니모노_포카_${pad(n)}.jpg`;
 
 // 부채처럼 펼친 포카
 const fan = document.getElementById("fan");
+const BOW = `<svg class="bow" viewBox="0 0 80 80" style="--dl:DLs"><use href="#bowS"/></svg>`;
 fan.innerHTML = CARDS.map((c, i) => {
   const a = (i - 2) * 11, x = (i - 2) * 44;
-  return `<img src="card_${c.k}_f.jpg" alt="" style="transform:translateX(calc(-50% + ${x}%)) rotate(${a}deg);z-index:${5 - Math.abs(i - 2)}">`;
+  return `<span class="fc" style="transform:translateX(calc(-50% + ${x}%)) rotate(${a}deg);z-index:${5 - Math.abs(i - 2)}">
+    <img src="card_${c.k}_f.jpg" alt="">
+    <span class="wrapr"><i></i></span>${BOW.replace("DL", (-i * .7).toFixed(1))}
+  </span>`;
 }).join("");
+
+// 편지: 처음엔 봉투 속에 3단으로 접혀 있다가 스크롤을 내리면 봉투에서 나와 펼쳐짐 (모션 줄이기면 그냥 펼친 채)
+if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
+  const L = document.querySelector(".letter");
+  const fold = document.createElement("div");
+  fold.className = "fold"; fold.setAttribute("aria-hidden", "true");
+  const pns = [2, 1, 0].map(k => {                     // 그리는 순서: 아래 패널부터 → 맨 윗장이 가장 앞
+    const pn = document.createElement("div");
+    pn.className = `pn p${k}`;
+    const cl = L.cloneNode(true);
+    cl.classList.remove("folding");
+    cl.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+    const sh = document.createElement("div"); sh.className = "sh";
+    pn.append(cl, sh); fold.append(pn);
+    return {k, pn, cl, sh};
+  }).reverse();
+  const env = ["eb", "ef", "efl", "seal"].map(c => {
+    const e = document.createElement("div"); e.className = `ev ${c}`; fold.append(e); return e;
+  });
+  const [eb, ef, efl, seal] = env;
+  seal.textContent = "♡";
+  const stamp = L.querySelector(".stamp");
+  let absTop = 0;                                        // 문서 맨 위에서 편지까지 거리 (스크롤 0일 때 위치)
+  L.append(fold); L.classList.add("folding");
+  let W = 0, H = 0, ticking = false;
+  const size = () => {
+    W = fold.offsetWidth; H = fold.offsetHeight;
+    absTop = L.getBoundingClientRect().top + scrollY;
+    pns.forEach(({k, pn, cl}) => {
+      pn.style.top = (k * H / 3) + "px"; pn.style.height = (H / 3 + (k < 2 ? 1 : 0)) + "px";
+      cl.style.width = W + "px"; cl.style.height = H + "px"; cl.style.top = (-k * H / 3) + "px";
+    });
+    const E = H / 3 + 28;                                // 봉투 높이: 접힌 편지(1/3) + 여백
+    [eb, ef].forEach(e => e.style.height = E + "px");
+    efl.style.height = (E * .6) + "px";
+    seal.style.top = (E * .6 - 14 - 23) + "px";
+    paint();
+  };
+  const paint = () => {
+    ticking = false;
+    const vh = innerHeight, top = L.getBoundingClientRect().top;
+    // 봉투가 화면 아래쪽(80%)에서 열리기 시작해, 편지 윗부분이 화면 위 18% 지점에 올 때 다 펼쳐짐
+    // 처음부터 편지가 화면 위쪽에 있으면 스크롤을 조금 내린 순간부터 시작 (열자마자 봉투가 열려 있지 않게)
+    const start = Math.min(vh * .8, absTop - 24), end = vh * .18;
+    const t = clamp((start - top) / Math.max(vh * .15, start - end), 0, 1);
+    const ss = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+    const h = H / 3, deg = x => (x * 180 / Math.PI).toFixed(2);
+    // 1) 봉인 떼고 덮개 열기 → 2) 접힌 편지가 봉투에서 올라옴(봉투가 아래로 빠짐) → 3) 봉투 사라짐 → 4) 편지 펼치기
+    const fl = ss(t / .18), sl = ss((t - .18) / .3), fade = ss((t - .42) / .12), u = (t - .55) / .45;
+    efl.style.transform = `translateY(${(sl * (h + 70)).toFixed(1)}px) rotateX(${(-fl * 180).toFixed(1)}deg)`;
+    efl.style.zIndex = fl > .5 ? 0 : 3;                    // 반 넘게 열리면 편지 뒤로
+    [eb, ef].forEach(e => e.style.transform = `translateY(${(sl * (h + 70)).toFixed(1)}px)`);
+    env.forEach(e => { e.style.opacity = (1 - fade).toFixed(3); e.style.visibility = fade >= 1 ? "hidden" : ""; });
+    seal.style.opacity = (1 - ss(t / .07)).toFixed(3);
+    seal.style.transform = `scale(${(1 + ss(t / .07) * .3).toFixed(3)})`;
+    if (stamp) stamp.style.opacity = ss((t - .45) / .1).toFixed(3);
+    // 펼치기: 가운데 장이 뒤에서 내려옴(아랫장은 그 뒤에 접힌 채 따라옴) → 아랫장이 펼쳐짐
+    const a = Math.PI * (1 - ss(u / .55)), r = Math.PI * (1 - ss((u - .45) / .55));
+    pns[1].pn.style.transform = `rotateX(${-deg(a)}deg)`;
+    pns[2].pn.style.transform = `translate3d(0,${(h * (Math.cos(a) - 1)).toFixed(1)}px,${(-h * Math.sin(a)).toFixed(1)}px) rotateX(${-deg(a + r)}deg)`;
+    pns[1].sh.style.opacity = (Math.sin(a) * .9).toFixed(3);
+    pns[2].sh.style.opacity = (Math.sin(r) * .8).toFixed(3);
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }, {passive: true});
+  new ResizeObserver(size).observe(L);
+  size();
+}
 
 // 눈
 const snow = document.getElementById("snow");
@@ -177,18 +366,424 @@ snow.innerHTML = Array.from({length: 36}, () => {
 
 // 바인더
 const binder = document.getElementById("binder");
-binder.innerHTML = CARDS.map(c => `
-  <div class="pocket">
-    <div class="tag"><b>${c.k}</b><span>${c.f}번 · ${c.b}번</span></div>
-    <button class="flip" type="button" id="flip-${c.k}" aria-label="${c.k} 포카 뒤집기">
-      <span class="in"><img class="f" src="card_${c.k}_f.jpg" alt="${c.k} 앞면"><img class="b" src="card_${c.k}_b.jpg" alt="${c.k} 뒷면"></span>
+// 목록은 앞면·뒷면을 따로 한 장씩: A앞, A뒤, B앞, ...
+const ITEMS = CARDS.flatMap(c => [{c, back: false}, {c, back: true}]);
+binder.innerHTML = ITEMS.map(({c, back}, i) => `
+  <div class="slot" data-i="${i}">
+    <button class="flip${back ? " on" : ""}" type="button" id="flip-${c.k}${back ? "b" : "f"}" aria-label="${c.k} ${back ? "뒷면" : "앞면"}">
+      <span class="tilt"><span class="in">
+        <span class="face f"><img src="card_${c.k}_f.jpg" alt="${c.k} 앞면"><span class="glare"></span></span>
+        <span class="face b"><img src="card_${c.k}_b.jpg" alt="${c.k} 뒷면"><span class="glare"></span></span>
+      </span></span>
     </button>
-    <button class="btn sm" type="button" data-n="${c.f}" id="dl-${c.f}">앞면 원본 받기</button>
-    <button class="btn sm line" type="button" data-n="${c.b}" id="dl-${c.b}">뒷면 원본 받기</button>
   </div>`).join("");
+const slots = [...binder.querySelectorAll(".slot")];
+const sdF = document.getElementById("sdF"), sdB = document.getElementById("sdB");
+let act = 4, swiped = false;
+// 위치는 실수(pos): 손가락을 따라 연속으로 움직이고, 튕기면 관성으로 여러 장 촤르륵 돌다 가장 가까운 칸에 멈춤
+// 끝과 끝이 이어진 고리: pos는 무한히 늘거나 줄고, 각 카드는 가장 가까운 쪽(-N/2..N/2)에 놓임
+const N = ITEMS.length, wrap = i => ((i % N) + N) % N, near = d => wrap(d + N / 2) - N / 2, calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let pos = act, pv = 0, ptgt = act, praf = 0, plast = 0;
+const meta = () => {
+  slots.forEach((el, i) => {
+    const d = i - act;
+    el.classList.toggle("act", !d);
+    const f = el.querySelector(".flip");
+    f.tabIndex = d ? -1 : 0;
+    const it = ITEMS[i];
+    f.setAttribute("aria-label", `${it.c.k} ${it.back ? "뒷면" : "앞면"}${d ? "" : " 크게 보기"}`);
+  });
+  const {c, back} = ITEMS[act];
+  document.getElementById("capK").textContent = c.k;
+  document.getElementById("capN").textContent = `${back ? "뒷면" : "앞면"} · ${back ? c.b : c.f}번`;
+  sdF.dataset.n = c.f; sdB.dataset.n = c.b;
+};
+const render = () => {
+  slots.forEach((el, i) => {
+    const d = near(i - pos), a = Math.abs(d);
+    el.style.setProperty("--d", d.toFixed(4));
+    el.style.opacity = clamp(3.6 - a, 0, 1).toFixed(3);       // 고리 뒤쪽에서 반대편으로 넘어가는 카드는 숨김
+    el.style.visibility = a > 3.6 ? "hidden" : "";
+    el.style.setProperty("--a", a.toFixed(4));
+    el.style.setProperty("--side", clamp(d, -1, 1).toFixed(4));
+    el.style.zIndex = 100 - Math.round(a * 10);
+  });
+  const n = wrap(Math.round(pos));
+  if (n !== act) { act = n; meta(); }
+};
+// 두 가지 움직임
+// - 튕김(glide): 놓을 때 속도 그대로 출발해 지수적으로 감속하며 정확히 한 칸에 멈춤 (iOS 스크롤 감속과 같은 곡선)
+// - 스프링: 버튼·탭·약한 놓기 때 ptgt까지. 120Hz 화면에서도 같은 속도가 되게 시간 누적으로 16.7ms 단위 적분
+let glide = null, pacc = 0;
+const pstep = t => {
+  if (glide) {
+    if (!glide.t0) glide.t0 = t;
+    const k = (t - glide.t0) / 16.667 / glide.tau;
+    if (k > 5.5) { glide = null; pos = ptgt; pv = 0; praf = 0; render(); return; }
+    pos = glide.to - (glide.to - glide.p0) * Math.exp(-k);
+    render(); praf = requestAnimationFrame(pstep); return;
+  }
+  pacc += Math.min(64, t - (plast || t - 16.667)); plast = t;
+  while (pacc >= 16.667) {
+    pacc -= 16.667;
+    pv = (pv + (ptgt - pos) * .07) * (1 - .24);
+    pos += pv;
+  }
+  if (Math.abs(ptgt - pos) < .001 && Math.abs(pv) < .001) { pos = ptgt; pv = 0; praf = 0; plast = 0; pacc = 0; render(); return; }
+  render();
+  praf = requestAnimationFrame(pstep);
+};
+const settle = i => {
+  ptgt = i; glide = null;
+  if (calm) { pos = ptgt; pv = 0; render(); return; }
+  if (!praf) { plast = 0; pacc = 0; praf = requestAnimationFrame(pstep); }
+};
+// v: 칸/프레임(60fps). 마찰 .945 기준으로 자연스럽게 멈출 곳을 계산해 가장 가까운 칸으로 맞춤
+const fling = v => {
+  const to = Math.round(pos + v * 18), dist = to - pos;
+  if (calm || Math.abs(v) < .03 || dist * v <= 0) return settle(to);
+  ptgt = to; pv = 0;
+  glide = {p0: pos, to, tau: clamp(dist / v, 5, 30), t0: 0};
+  cancelAnimationFrame(praf); praf = requestAnimationFrame(pstep);
+};
+const go = i => settle(i);
+meta(); render();
 binder.addEventListener("click", e => {
-  const f = e.target.closest(".flip");
-  if (f) f.classList.toggle("on");
+  const sl = e.target.closest(".slot");
+  if (!sl || swiped) return;
+  const i = Number(sl.dataset.i);
+  if (i !== act) go(Math.round(pos) + Math.round(near(i - pos)));   // 옆 카드: 가운데로
+  else openViewer(ITEMS[i].c, sl.querySelector(".flip"), ITEMS[i].back);   // 가운데 카드: 크게 보기
+});
+// 끌기: 좌우로 움직이면 카드가 손을 따라오고, 놓을 때 속도만큼 더 돌아감 (세로 스크롤은 그대로)
+let sw = null;
+const unit = () => slots[0].offsetWidth * (parseFloat(getComputedStyle(binder).getPropertyValue("--sp")) || .5);
+binder.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse" && e.button) return;
+  sw = {id: e.pointerId, x: e.clientX, y: e.clientY, p0: pos, u: unit(), on: false, hist: [[e.timeStamp, pos]]};
+});
+binder.addEventListener("pointermove", e => {
+  if (!sw || e.pointerId !== sw.id) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.on) {
+    if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) {
+      if (Math.abs(dy) > 12) sw = null;                    // 세로 스크롤로 판단
+      return;
+    }
+    sw.on = true; swiped = true;
+    cancelAnimationFrame(praf); praf = 0; pv = 0; glide = null;
+    try { binder.setPointerCapture(e.pointerId); } catch (_) {}
+  }
+  pos = sw.p0 - dx / sw.u; render();
+  sw.hist.push([e.timeStamp, pos]);
+  if (sw.hist.length > 12) sw.hist.shift();
+});
+const release = e => {
+  if (!sw || (e && e.pointerId !== sw.id)) return;
+  const s = sw; sw = null;
+  if (!s.on) return;
+  setTimeout(() => { swiped = false; }, 0);
+  const h = s.hist, now = e ? e.timeStamp : performance.now();
+  const old = h.find(q => now - q[0] < 90) || h[h.length - 1];
+  const last = h[h.length - 1];
+  const v = last[0] > old[0] ? (last[1] - old[1]) / (last[0] - old[0]) * 16.667 : 0;   // 칸/프레임
+  fling(clamp(v, -1.6, 1.6));                              // 세게 튕길수록 여러 장 촤르륵
+};
+binder.addEventListener("pointerup", release);
+binder.addEventListener("pointercancel", release);
+binder.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    e.preventDefault();
+    go(ptgt + (e.key === "ArrowLeft" ? -1 : 1));
+    slots[wrap(ptgt)].querySelector(".flip").focus({preventScroll: true});
+  }
+});
+document.getElementById("prev").addEventListener("click", () => go(ptgt - 1));
+document.getElementById("next").addEventListener("click", () => go(ptgt + 1));
+document.getElementById("sOpen").addEventListener("click", () => openViewer(ITEMS[act].c, slots[act].querySelector(".flip"), ITEMS[act].back));
+
+// 3D 틸트 + 글레어 (모션 줄이기 설정이면 끔)
+// 공식·스프링 값은 pokemon-cards-css 참고: 회전 = (포인터% - 50) / 3.5, 스프링 0.066/0.25
+// 마우스: 따라 기울기. 터치: 누른 지점 쪽으로 눌렸다가 손 떼면 출렁 복귀 (스크롤은 막지 않음)
+const tiltOK = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+if (tiltOK) for (const el of binder.querySelectorAll(".flip")) {
+  const keys = ["rx", "ry", "mx", "my", "o", "s"];
+  const rest = {rx: 0, ry: 0, mx: 50, my: 50, o: 0, s: 1};
+  const cur = {...rest}, vel = {}, tgt = {...rest};
+  keys.forEach(k => vel[k] = 0);
+  let rect = null, raf = 0, k = .066, d = .25, last = 0, up = 0;
+  const write = () => {
+    const st = el.style;
+    st.setProperty("--rx", cur.rx.toFixed(2) + "deg");
+    st.setProperty("--ry", cur.ry.toFixed(2) + "deg");
+    st.setProperty("--mx", cur.mx.toFixed(1) + "%");
+    st.setProperty("--my", cur.my.toFixed(1) + "%");
+    st.setProperty("--o", Math.max(0, cur.o).toFixed(3));
+    st.setProperty("--s", cur.s.toFixed(4));
+  };
+  const step = t => {
+    const dt = Math.min(3, last ? (t - last) / (1000 / 60) : 1); // 60fps 기준 정규화
+    last = t;
+    const n = Math.max(1, Math.round(dt));
+    let moving = false;
+    for (const key of keys) {
+      for (let i = 0; i < n; i++) {
+        vel[key] = (vel[key] + (tgt[key] - cur[key]) * k) * (1 - d);
+        cur[key] += vel[key];
+      }
+      if (Math.abs(tgt[key] - cur[key]) > .01 || Math.abs(vel[key]) > .01) moving = true;
+    }
+    write();
+    if (moving) raf = requestAnimationFrame(step);
+    else { Object.assign(cur, tgt); write(); raf = 0; last = 0; } // 멈추면 루프 종료
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+  const aim = e => {
+    rect ||= el.getBoundingClientRect();
+    const px = Math.min(100, Math.max(0, (e.clientX - rect.left) / rect.width * 100));
+    const py = Math.min(100, Math.max(0, (e.clientY - rect.top) / rect.height * 100));
+    k = .066; d = .25;
+    Object.assign(tgt, {
+      rx: -(px - 50) / 3.5,
+      ry: (py - 50) / 3.5,
+      mx: px, my: py, o: 1, s: 1.04
+    });
+    el.classList.add("live");
+    kick();
+  };
+  const release = delay => {
+    clearTimeout(up);
+    up = setTimeout(() => {
+      rect = null;
+      el.classList.remove("live");
+      k = .03; d = .14; // 부드러운 출렁 복귀
+      Object.assign(tgt, rest);
+      kick();
+    }, delay);
+  };
+  el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") rect = el.getBoundingClientRect(); });
+  el.addEventListener("pointermove", e => { if (e.pointerType === "mouse") aim(e); });
+  el.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") { clearTimeout(up); rect = null; aim(e); } });
+  el.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") release(180); });
+  el.addEventListener("pointercancel", () => release(0)); // 스크롤 시작되면 바로 복귀
+  el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") release(0); });
+}
+
+// 크게 보기: 가운데로 날아온 카드를 드래그로 돌려 보기
+const RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const V = document.getElementById("viewer"), vcard = document.getElementById("vcard"), vclose = document.getElementById("vclose");
+const vimgF = document.getElementById("vimgF"), vimgB = document.getElementById("vimgB");
+const vdlF = document.getElementById("vdlF"), vdlB = document.getElementById("vdlB");
+const vreset = document.getElementById("vreset");
+const HOME = {ay: 0, ax: 0, o: 0, z: 1, px: 0, py: 0};
+const vs = {...HOME}, vt = {...HOME}, vv = {ay: 0, ax: 0, o: 0, z: 0, px: 0, py: 0};
+let vraf = 0, vlast = 0, vk = .05, vd = .2, vsrc = null, drag = null, pinch = null, gest = null;
+const pts = new Map(); // 화면에 닿아 있는 손가락들
+const rel = a => { let r = ((a % 360) + 540) % 360 - 180; return r > 90 ? r - 180 : r < -90 ? r + 180 : r; }; // 보이는 면 기준 각도
+const vwrite = () => {
+  const st = vcard.style, r = rel(vs.ay);
+  const mx = clamp(50 - r * 1.4, 0, 100), my = clamp(50 + vs.ax * 1.6, 0, 100);
+  st.setProperty("--ay", vs.ay.toFixed(2) + "deg");
+  st.setProperty("--ax", vs.ax.toFixed(2) + "deg");
+  st.setProperty("--mx", mx.toFixed(1) + "%");
+  st.setProperty("--my", my.toFixed(1) + "%");
+  st.setProperty("--o", clamp(vs.o, 0, 1).toFixed(3));
+  st.setProperty("--z", vs.z.toFixed(4));
+  st.setProperty("--px", vs.px.toFixed(1) + "px");
+  st.setProperty("--py", vs.py.toFixed(1) + "px");
+};
+const vstep = t => {
+  const n = Math.max(1, Math.round(Math.min(3, vlast ? (t - vlast) / (1000 / 60) : 1)));
+  vlast = t;
+  let moving = false;
+  for (const key in vs) {
+    for (let i = 0; i < n; i++) {
+      vv[key] = (vv[key] + (vt[key] - vs[key]) * vk) * (1 - vd);
+      vs[key] += vv[key];
+    }
+    if (Math.abs(vt[key] - vs[key]) > .01 || Math.abs(vv[key]) > .01) moving = true;
+  }
+  vwrite();
+  if (moving) vraf = requestAnimationFrame(vstep);
+  else { Object.assign(vs, vt); vwrite(); vraf = 0; vlast = 0; }
+};
+const vkick = () => {
+  if (RM) { Object.assign(vs, vt); vwrite(); return; }
+  if (!vraf) vraf = requestAnimationFrame(vstep);
+};
+// 바인더 카드 자리 ↔ 화면 가운데를 오가는 비행
+const fly = opening => {
+  if (RM || !vsrc) return;
+  vcard.style.transition = "none";
+  vcard.style.transform = "";
+  const s = vsrc.getBoundingClientRect(), d = vcard.getBoundingClientRect();
+  const tf = `translate(${s.left + s.width / 2 - d.left - d.width / 2}px, ${s.top + s.height / 2 - d.top - d.height / 2}px) scale(${s.width / d.width})`;
+  if (opening) {
+    vcard.style.transform = tf;
+    vcard.offsetWidth;
+    vcard.style.transition = "transform .45s cubic-bezier(.2,.8,.2,1)";
+    vcard.style.transform = "";
+  } else {
+    vcard.style.transform = "";
+    vcard.offsetWidth;
+    vcard.style.transition = "transform .35s cubic-bezier(.4,0,.7,1)";
+    vcard.style.transform = tf;
+  }
+};
+let vbase = 0;   // 뒷면으로 열면 180에서 시작하고, 닫을 때도 뒷면으로 돌아감
+const vdlP = document.getElementById("vdlP");
+// c: 포카 카드 {k,f,b} 또는 보너스 사진 {photo, alt, href, name}
+function openViewer(c, src, back = false) {
+  if (!c) return;
+  vbase = back ? 180 : 0;
+  vsrc = src;
+  V.classList.toggle("photo", !!c.photo);
+  V.setAttribute("aria-label", c.photo ? `${c.alt} 크게 보기` : "포카 크게 보기");
+  if (c.photo) {
+    vcard.style.removeProperty("--ar");
+    vimgF.onload = () => vcard.style.setProperty("--ar", (vimgF.naturalWidth / vimgF.naturalHeight).toFixed(4));
+    vimgF.src = c.photo; vimgF.alt = c.alt;
+    vimgB.src = c.photo; vimgB.alt = c.alt;
+    vdlP.href = c.href; vdlP.download = c.name;
+  } else {
+    vimgF.onload = null;
+    vimgF.src = `card_${c.k}_f.jpg`; vimgF.alt = `${c.k} 앞면`;
+    vimgB.src = `card_${c.k}_b.jpg`; vimgB.alt = `${c.k} 뒷면`;
+    vdlF.dataset.n = c.f; vdlB.dataset.n = c.b;
+  }
+  Object.assign(vs, HOME, {ay: vbase}); Object.assign(vt, HOME, {ay: vbase}); vwrite();
+  pts.clear(); drag = pinch = gest = null;
+  V.classList.remove("closing");
+  V.hidden = false;
+  document.documentElement.classList.add("vopen");
+  fly(true);
+  requestAnimationFrame(() => V.classList.add("show"));
+  vclose.focus({preventScroll: true});
+}
+function closeViewer() {
+  if (V.hidden || V.classList.contains("closing")) return;
+  V.classList.add("closing");
+  V.classList.remove("show");
+  drag = pinch = gest = null; pts.clear();
+  Object.assign(vt, HOME, {ay: Math.round((vs.ay - vbase) / 360) * 360 + vbase}); // 처음 면·원래 크기로 돌아오며 복귀
+  vkick();
+  fly(false);
+  setTimeout(() => {
+    V.hidden = true;
+    V.classList.remove("closing");
+    vcard.style.transition = vcard.style.transform = "";
+    document.documentElement.classList.remove("vopen");
+    if (vsrc) vsrc.focus({preventScroll: true});
+  }, RM ? 0 : 360);
+}
+const restGlare = () => clamp((Math.abs(rel(vt.ay)) + Math.abs(vt.ax)) / 45, 0, .7); // 기울어진 채 멈추면 반사 살짝 남김
+const startDrag = (p, now) => {
+  drag = {x: p.x, y: p.y, ay: vs.ay, ax: vs.ax, lx: p.x, lt: now, v: 0};
+};
+const startPinch = () => {
+  const [a, b] = [...pts.values()];
+  pinch = {d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: vs.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, px: vs.px, py: vs.py};
+};
+V.addEventListener("pointerdown", e => {
+  if (e.button > 0 || e.target.closest("button") || V.classList.contains("closing")) return;
+  const now = performance.now();
+  pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  try { V.setPointerCapture(e.pointerId); } catch {}
+  if (pts.size === 1) {
+    gest = {t: now, moved: false, onCard: !!e.target.closest(".vcard")};
+    startDrag(pts.get(e.pointerId), now);
+  } else if (pts.size === 2) { // 두 손가락: 회전 멈추고 확대·이동
+    gest.moved = true;
+    drag = null;
+    startPinch();
+  }
+  vt.o = 1; vk = .08; vd = .25;
+  vkick();
+});
+V.addEventListener("pointermove", e => {
+  const p = pts.get(e.pointerId);
+  if (!p) return;
+  p.x = e.clientX; p.y = e.clientY;
+  const now = performance.now();
+  if (pinch && pts.size >= 2) {
+    const [a, b] = [...pts.values()];
+    const z = clamp(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, .7, 3);
+    const lim = Math.max(innerWidth, innerHeight) * .6;
+    vs.z = vt.z = z;
+    vs.px = vt.px = clamp(pinch.px + (a.x + b.x) / 2 - pinch.mx, -lim, lim);
+    vs.py = vt.py = clamp(pinch.py + (a.y + b.y) / 2 - pinch.my, -lim, lim);
+    vv.z = vv.px = vv.py = 0;
+  } else if (drag) {
+    const dx = p.x - drag.x, dy = p.y - drag.y;
+    if (Math.hypot(dx, dy) > 6) gest.moved = true;
+    vs.ay = vt.ay = drag.ay + dx * .5;
+    vs.ax = vt.ax = clamp(drag.ax - dy * .35, -35, 35);
+    vv.ay = vv.ax = 0;
+    drag.v = drag.v * .6 + (p.x - drag.lx) / Math.max(1, now - drag.lt) * .4; // px/ms, 부드럽게
+    drag.lx = p.x; drag.lt = now;
+  } else return;
+  vwrite();
+  vkick();
+});
+const endPointer = e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.delete(e.pointerId);
+  const now = performance.now();
+  if (pinch) {
+    if (pts.size < 2) pinch = null;
+    if (pts.size === 1) { startDrag([...pts.values()][0], now); return; } // 남은 손가락으로 이어서 돌리기
+  }
+  if (pts.size > 0 || !gest) return;
+  const g = gest, d = drag;
+  gest = drag = null;
+  vk = .05; vd = .2;
+  if (!g.moved && now - g.t < 400 && e.type === "pointerup") {
+    if (!g.onCard) return closeViewer();  // 바깥 탭: 닫기
+    vt.ay += 180;                          // 카드 탭: 지금 기울기 그대로 뒤집기
+  } else if (d) {
+    if (now - d.lt > 80) d.v = 0;          // 멈췄다 놓으면 관성 없음
+    vt.ay = vs.ay + d.v * 110;             // 관성만큼 더 돌고 그 자리에 멈춤
+  }
+  vt.o = restGlare();
+  vkick();
+};
+V.addEventListener("pointerup", endPointer);
+V.addEventListener("pointercancel", endPointer);
+V.addEventListener("wheel", e => { // 마우스 휠·트랙패드 핀치 확대
+  e.preventDefault();
+  vt.z = clamp(vt.z * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)), .7, 3);
+  vk = .12; vd = .3;
+  vkick();
+}, {passive: false});
+const resetView = () => { vk = .05; vd = .2; Object.assign(vt, HOME, {ay: Math.round((vs.ay - vbase) / 360) * 360 + vbase}); vkick(); };
+vreset.addEventListener("click", resetView);
+vclose.addEventListener("click", closeViewer);
+V.addEventListener("click", e => {
+  const b = e.target.closest("button[data-n]");
+  if (b) saveOne(Number(b.dataset.n), b);
+});
+document.addEventListener("keydown", e => {
+  if (V.hidden) return;
+  if (e.key === "Escape") closeViewer();
+  else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { vt.ay += e.key === "ArrowLeft" ? -30 : 30; vt.o = restGlare(); vkick(); }
+  else if (e.key === "+" || e.key === "=" || e.key === "-") { vt.z = clamp(vt.z * (e.key === "-" ? .8 : 1.25), .7, 3); vkick(); }
+  else if (e.key === "0") resetView();
+  else if (e.key === " " && !e.target.closest("#vdlF, #vdlB, #vdlP, #vreset")) { e.preventDefault(); vt.ay += 180; vkick(); }
+  else if (e.key === "Tab") { // 포커스 가두기
+    const f = V.classList.contains("photo") ? [vclose, vdlP, vreset] : [vclose, vdlF, vdlB, vreset], i = f.indexOf(document.activeElement);
+    e.preventDefault();
+    f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+  }
+});
+
+// 추가 다운받기 사진도 누르면 크게 보기 (원본 고화질로)
+document.querySelectorAll(".bph .pocket").forEach(pk => {
+  const im = pk.querySelector("img"), a = pk.querySelector("a[download]");
+  if (!im || !a) return;
+  im.tabIndex = 0; im.setAttribute("role", "button"); im.setAttribute("aria-label", `${im.alt} 크게 보기`);
+  const open = () => openViewer({photo: a.getAttribute("href"), alt: im.alt, href: a.getAttribute("href"), name: a.getAttribute("download")}, im);
+  im.addEventListener("click", open);
+  im.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
 });
 
 const msg = document.getElementById("msg");
@@ -231,7 +826,7 @@ async function saveAll(btn) {
   btn.disabled = false;
 }
 
-binder.addEventListener("click", e => {
+document.getElementById("shelfdl").addEventListener("click", e => {
   const b = e.target.closest("button[data-n]");
   if (b) saveOne(Number(b.dataset.n), b);
 });
